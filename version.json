@@ -1,6 +1,6 @@
 {
   "name": "AUTO CLICKER PRO",
   "version": "1.0.0",
-  "release_notes": "Eerste basisversie.",
+  "release_notes": "Eerste basisversie met bediening, veiligheidslimieten en updatecontrole.",
   "minimum_version": "1.0.0"
 }
