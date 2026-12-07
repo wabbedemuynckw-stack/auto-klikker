@@ -1,6 +1,6 @@
 {
   "name": "AUTO CLICKER PRO",
-  "version": "1.0.6",
-  "release_notes": "Plus en min-knoppen passen target CPS aan.",
+  "version": "1.0.7",
+  "release_notes": "Automatische updatecontrole met instelbaar interval, afteltimer en melding met knipperende rand.",
   "minimum_version": "1.0.0"
 }
