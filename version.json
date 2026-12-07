@@ -1,6 +1,6 @@
 {
   "name": "AUTO KLIKKER WABSKIE",
-  "version": "1.0.8",
-  "release_notes": "Nieuwe naam AUTO KLIKKER WABSKIE en updategeschiedenis met versieherstel.",
+  "version": "1.0.9",
+  "release_notes": "Betere klikcompatibiliteit met pointer- en muisgebeurtenissen en nauwkeurigere kliksnelheid.",
   "minimum_version": "1.0.0"
 }
