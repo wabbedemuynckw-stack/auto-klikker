@@ -22,7 +22,7 @@
     <button class="wide" id="acp-toggle">START</button>
     <div class="row"><label><input id="acp-anti" type="checkbox" checked> Anti-Crash</label><label><input id="acp-scan" type="checkbox" checked> Website-scan</label></div>
     <div class="row"><button id="acp-settings">⚙ Instellingen</button><button id="acp-info">[I] INFO</button></div>
-    <div id="acp-settings-box" class="hidden"><label><input id="acp-update" type="checkbox" checked> Update controleren</label><button id="acp-check" class="wide">Controleer update</button><p class="muted">Updates worden nooit stilzwijgend geïnstalleerd. Goedkeuring en opnieuw laden zijn vereist.</p></div>
+    <div id="acp-settings-box" class="hidden"><label><input id="acp-update" type="checkbox" checked> Updates controleren</label><label><input id="acp-auto-install" type="checkbox"> Automatisch installeren</label><button id="acp-check" class="wide">Controleer update</button><div id="acp-update-message" class="muted"></div><p class="muted">Automatisch installeren staat standaard uit. Je kunt een update ook uitstellen en later opnieuw controleren.</p></div>
     <div id="acp-info-box" class="hidden muted">Turbo start meteen. Normaal bouwt op in 2–5 seconden. Langzame opstart bouwt op in 10–15 seconden. Alleen het door jou gekozen element wordt aangeklikt. De praktische limiet is 20 CPS; websites kunnen synthetische klikken weigeren. S = start/stop, M = modus, A = Anti-Crash, W = website-scan, I = info, X = sluiten.</div>
     <div class="muted" id="acp-status">Selecteer eerst een doel op deze pagina.</div>
   `;
@@ -64,20 +64,54 @@
   $('settings').addEventListener('click',()=>$('settings-box').classList.toggle('hidden'));
   $('info').addEventListener('click',()=>$('info-box').classList.toggle('hidden'));
   $('rate').addEventListener('change',()=>{$('rate').value=Math.max(1,Math.min(MAX_CPS,Number($('rate').value)||1));});
-  $('check').addEventListener('click',async()=>{
-    if(!$('update').checked){status('Updatecontrole staat uit.');return;}
+  let availableUpdate = null;
+  const PAGES = 'https://wabbedemuynckw-stack.github.io/auto-klikker/';
+  function newerVersion(a,b){
+    const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number);
+    for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false;}
+    return false;
+  }
+  async function checkUpdate(manual){
+    if(!$('update').checked){if(manual)status('Updatecontrole staat uit.');return;}
     panel.classList.add('orange');status('Update controleren…');
     try{
-      const res=await fetch('https://raw.githubusercontent.com/wabbedemuynckw-stack/auto-klikker/main/version.json',{cache:'no-store'});
-      if(!res.ok)throw new Error('Controle niet beschikbaar');
+      const res=await fetch(PAGES+'version.json?check='+Date.now(),{cache:'no-store'});
+      if(!res.ok)throw new Error('Updatebestand niet bereikbaar');
       const info=await res.json();
-      if(info.version!==VERSION && confirm('Versie '+info.version+' is beschikbaar. Open de projectpagina om de update te bekijken?')){
-        window.open('https://github.com/wabbedemuynckw-stack/auto-klikker','_blank','noopener');
-        status('Bekijk de wijziging op GitHub en laad daarna de bookmarklet opnieuw.');
-      }else status('Je gebruikt versie '+VERSION+'.');
-    }catch(e){status('Updatecontrole mislukt: '+e.message);}
+      if(!newerVersion(info.version,VERSION)){
+        $('update-message').textContent='Je gebruikt de nieuwste versie ('+VERSION+').';
+        status('Geen update beschikbaar.');panel.classList.remove('orange');return;
+      }
+      availableUpdate=info;
+      $('update-message').textContent='Nieuwe versie '+info.version+' beschikbaar: '+(info.release_notes||'Nieuwe versie.');
+      status('Update beschikbaar.');
+      if($('auto-install').checked){installUpdate();return;}
+      const accept=document.createElement('button');accept.textContent='ACCEPTEREN';accept.className='wide';
+      const later=document.createElement('button');later.textContent='LATER';later.className='wide';
+      accept.addEventListener('click',installUpdate);
+      later.addEventListener('click',()=>{ $('update-message').textContent='Update uitgesteld. Je kunt later opnieuw controleren.'; status('Update uitgesteld.'); });
+      $('update-message').append(accept,later);
+    }catch(e){status('Updatecontrole mislukt. Probeer later opnieuw.');$('update-message').textContent='Updatecontrole niet gelukt: '+e.message;}
     panel.classList.remove('orange');
-  });
+  }
+  async function installUpdate(){
+    if(!availableUpdate)return;
+    updateBusy=true;stop();panel.classList.add('orange');status('Update installeren…');
+    try{
+      const res=await fetch(PAGES+'app.js?update='+Date.now(),{cache:'no-store'});
+      if(!res.ok)throw new Error('Download mislukt');
+      const source=await res.text();
+      if(!source.includes("const VERSION = '"+availableUpdate.version+"'"))throw new Error('Versiecontrole mislukt');
+      panel.remove();
+      const blob=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+      const script=document.createElement('script');script.src=blob;
+      script.onload=()=>URL.revokeObjectURL(blob);
+      script.onerror=()=>{URL.revokeObjectURL(blob);status('Update laden mislukt.');};
+      document.documentElement.appendChild(script);
+    }catch(e){updateBusy=false;panel.classList.remove('orange');status('Update mislukt; huidige versie blijft beschikbaar.');$('update-message').textContent='Installeren is niet gelukt. Probeer later opnieuw.';}
+  }
+  $('check').addEventListener('click',()=>checkUpdate(true));
+  if($('update').checked)checkUpdate(false);
   document.addEventListener('keydown',e=>{
     if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
     if(e.key.toLowerCase()==='s')running?stop():start();
