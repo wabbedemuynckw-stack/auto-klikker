@@ -1,6 +1,6 @@
 {
   "name": "AUTO KLIKKER WABSKIE",
-  "version": "1.0.9",
-  "release_notes": "Betere klikcompatibiliteit met pointer- en muisgebeurtenissen en nauwkeurigere kliksnelheid.",
+  "version": "1.1.0",
+  "release_notes": "Bookmarklet-versie bijgewerkt. Gebruikt gewone DOM-klikken; websites kunnen programmatische klikken weigeren.",
   "minimum_version": "1.0.0"
 }
