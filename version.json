@@ -1,6 +1,6 @@
 {
   "name": "AUTO CLICKER PRO",
-  "version": "1.0.5",
-  "release_notes": "Updateknop zichtbaar en oudere versies worden automatisch bijgewerkt.",
+  "version": "1.0.6",
+  "release_notes": "Plus en min-knoppen passen target CPS aan.",
   "minimum_version": "1.0.0"
 }
