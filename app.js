@@ -2,7 +2,7 @@
   'use strict';
   if (document.getElementById('acp-panel')) return;
 
-  const VERSION = '1.0.7';
+  const VERSION = '1.0.8';
   const MAX_CPS = 20;
   const panel = document.createElement('section');
   panel.id = 'acp-panel';
@@ -23,7 +23,7 @@
       #acp-panel .footer{border-top:1px solid #34383e;margin-top:5px;padding-top:4px;color:#9299a3;font-size:10px;white-space:normal}
       @keyframes acp-update-blink{0%,100%{border-color:#ff3545;box-shadow:0 0 15px #ff354566}50%{border-color:#39d98a;box-shadow:0 0 22px #39d98a}}#acp-panel.update-found{animation:acp-update-blink .5s linear infinite}
       #acp-panel .hidden{display:none!important}#acp-panel .countdown{font-size:10px;color:#aab3bd;margin-right:5px}#acp-panel .extras{margin-top:7px;padding-top:6px;border-top:1px solid #34383e;font-size:12px}
-      #acp-panel .extras button{margin:3px 4px 3px 0}#acp-panel label{cursor:pointer}
+      #acp-panel .extras button{margin:3px 4px 3px 0}#acp-panel label{cursor:pointer}#acp-panel .history{margin-top:5px;padding-top:5px;border-top:1px solid #34383e}#acp-panel .history select{max-width:95px}
       @media(max-width:420px){#acp-panel{right:8px;bottom:8px;padding:10px 12px;font-size:12px}#acp-panel .footer{font-size:10px}}
     </style>
     <div class="top"><span class="state" id="acp-state">🔴 AC: OFF (S: Start/Stop)</span><span><button class="info" id="acp-info">ℹ INFO [I]</button> <span id="acp-update-countdown" class="countdown">⟳ 05:00</span><button id="acp-settings-open" title="Update-instellingen">⚙ Updates</button> <button id="acp-close" title="Sluiten">×</button></span></div>
@@ -33,7 +33,7 @@
     <div class="line red">⚙️ Mode: <select class="mode" id="acp-mode"><option value="turbo">Turbo (direct)</option><option value="normal" selected>Normaal</option><option value="slow">Langzame opstart</option></select></div>
     <div class="footer">[M] Mode &nbsp;|&nbsp; [A] Anti-Crash &nbsp;|&nbsp; [W] Scan &nbsp;|&nbsp; [I] Info &nbsp;|&nbsp; [S] Start/Stop &nbsp;|&nbsp; [X] Sluit</div>
     <div id="acp-info-box" class="extras hidden">Start/stop: S. Modus: M. Anti-Crash: A. Website-scan: W. Info: I. Sluiten: X.<br>De kliklimiet is 20 CPS. Websites kunnen automatische klikken weigeren.<br><button id="acp-toggle">▶ START</button></div>
-    <div id="acp-settings-box" class="extras hidden"><label><input id="acp-update" type="checkbox" checked> Updates controleren</label> <label>Elke <select id="acp-update-interval"><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label><br><label><input id="acp-auto-install" type="checkbox"> Automatisch installeren</label> <button id="acp-check">Controleer nu</button><div id="acp-update-message" class="muted"></div></div>
+    <div id="acp-settings-box" class="extras hidden"><label><input id="acp-update" type="checkbox" checked> Updates controleren</label> <label>Elke <select id="acp-update-interval"><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label><br><label><input id="acp-auto-install" type="checkbox"> Automatisch installeren</label> <button id="acp-check">Controleer nu</button><div id="acp-update-message" class="muted"></div><div class="history"><strong>Updategeschiedenis</strong><br><label>Versie kiezen: <select id="acp-history-version"><option value="1.0.0">1.0.0</option><option value="1.0.1">1.0.1</option><option value="1.0.2">1.0.2</option><option value="1.0.3">1.0.3</option><option value="1.0.4">1.0.4</option><option value="1.0.5">1.0.5</option><option value="1.0.6">1.0.6</option><option value="1.0.7">1.0.7</option><option value="1.0.8" selected>1.0.8 (nieuwste)</option></select></label> <button id="acp-use-version">Gebruik versie</button><div id="acp-history-message" class="muted">Kies een versie om die te bekijken en te gebruiken. Oudere versies kunnen functies missen.</div></div></div>
     <div class="muted" id="acp-status" style="font-size:10px;margin-top:3px">Selecteer eerst een doel op deze pagina.</div>
   `
   document.documentElement.appendChild(panel);
@@ -126,6 +126,27 @@
       document.documentElement.appendChild(script);
     }catch(e){updateBusy=false;panel.classList.remove('orange');status('Update mislukt; huidige versie blijft beschikbaar.');$('update-message').textContent='Installeren is niet gelukt. Probeer later opnieuw.';}
   }
+  const VERSION_FILES={
+    '1.0.0':'91c0a7da820f8f32a0e54ab1597c3f6af1e5a677',
+    '1.0.1':'ce5f3088d456a6756ff6a17d5d31e66ac749e80e',
+    '1.0.2':'f4467d68771f90dc1176209e97a93fac935b4443',
+    '1.0.3':'9b32dff71b0414395f8812959d2af969bd928181',
+    '1.0.4':'d34a8e2756e0b3b1184a859721d8346385995b39',
+    '1.0.5':'36de822169ff7978a032d65f8943723a711dd85b',
+    '1.0.6':'b5ea8ce70a9b61145d6855b1ee67986a9920eb85',
+    '1.0.7':'b66b27885aec497ef65e6bf75c39cc251b6dcb0b'
+  };
+  $('use-version').addEventListener('click',async()=>{
+    const selected=$('history-version').value;
+    if(selected===VERSION){$('history-message').textContent='Deze versie is al actief.';return;}
+    $('history-message').textContent='Versie '+selected+' ophalen…';
+    try{
+      const url=selected==='1.0.8'?PAGES+'app.js?history='+Date.now():'https://raw.githubusercontent.com/wabbedemuynckw-stack/auto-klikker/'+VERSION_FILES[selected]+'/app.js';
+      const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('Versie niet beschikbaar');
+      const source=await response.text();if(!source.includes("const VERSION = '"+selected+"'"))throw new Error('Versiecontrole mislukt');
+      $('history-message').textContent='Versie '+selected+' wordt gestart…';stop();panel.remove();const blob=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));const script=document.createElement('script');script.src=blob;script.onload=()=>URL.revokeObjectURL(blob);script.onerror=()=>{URL.revokeObjectURL(blob);alert('Deze versie kon niet worden gestart.');};document.documentElement.appendChild(script);
+    }catch(e){$('history-message').textContent='Ophalen mislukt: '+e.message;}
+  });
   $('check').addEventListener('click',()=>checkUpdate(true));
   $('update-interval').addEventListener('change',resetUpdateSchedule);
   $('update').addEventListener('change',()=>{if($('update').checked){resetUpdateSchedule();checkUpdate(false);}else $('update-countdown').textContent='⏸ uit';});
@@ -148,5 +169,5 @@
     if(handled){e.preventDefault();e.stopPropagation();}
   },true);
   document.addEventListener('visibilitychange',()=>{if($('anti').checked&&document.hidden&&running)status('Anti-Crash: tabblad op achtergrond.');});
-  status('AUTO CLICKER PRO v'+VERSION+' geladen. Kies een doel.');
+  status('AUTO KLIKKER WABSKIE v'+VERSION+' geladen. Kies een doel.');
 })();
