@@ -2,30 +2,30 @@
   'use strict';
   if (document.getElementById('acp-panel')) return;
 
-  const VERSION = '1.0.2';
+  const VERSION = '1.0.3';
   const MAX_CPS = 20;
   const panel = document.createElement('section');
   panel.id = 'acp-panel';
   panel.innerHTML = `
     <style>
-      #acp-panel{position:fixed;right:18px;bottom:18px;z-index:2147483647;width:494px;max-width:calc(100vw - 24px);background:#15171b;color:#b9c3cf;border:2px solid #ff3545;border-radius:13px;padding:13px 22px 10px;font:14px/1.48 Consolas,Monaco,"Courier New",monospace;box-shadow:0 0 15px #ff354533}
+      #acp-panel{position:fixed;right:18px;bottom:18px;z-index:2147483647;width:440px;max-width:calc(100vw - 24px);background:#15171b;color:#b9c3cf;border:2px solid #ff3545;border-radius:11px;padding:9px 14px 8px;font:12px/1.35 Consolas,Monaco,"Courier New",monospace;box-shadow:0 0 15px #ff354533}
       #acp-panel *{box-sizing:border-box}#acp-panel button,#acp-panel input,#acp-panel select{font:inherit;background:#20242a;color:#d4dbe4;border:1px solid #4d5964;border-radius:6px;padding:3px 7px}
       #acp-panel button{cursor:pointer}#acp-panel button:hover{filter:brightness(1.2)}
       #acp-panel .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
       #acp-panel .state{color:#ff5963;font-weight:700;letter-spacing:.2px}
       #acp-panel.green{border-color:#39d98a;box-shadow:0 0 15px #39d98a33}#acp-panel.green .state{color:#39d98a}
       #acp-panel.orange{border-color:#ffad42;box-shadow:0 0 15px #ffad4233}
-      #acp-panel .info{color:#80d9ff;border-color:#5795aa;background:#1a2931;font-weight:700;padding:3px 12px}
-      #acp-panel .line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0}
+      #acp-panel .info{color:#80d9ff;border-color:#5795aa;background:#1a2931;font-weight:700;padding:2px 9px}
+      #acp-panel .line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0}
       #acp-panel .blue{color:#70d7f4}#acp-panel .red{color:#ff626b}#acp-panel .muted{color:#858d98}
-      #acp-panel .rate{width:62px;padding:1px 4px;color:#ff737b;border:0;background:transparent}
+      #acp-panel .rate{width:52px;padding:0 3px;color:#ff737b;border:0;background:transparent}
       #acp-panel .mode{border:0;background:transparent;color:#ff737b;padding:0;max-width:170px}
-      #acp-panel .footer{border-top:1px solid #34383e;margin-top:8px;padding-top:6px;color:#9299a3;font-size:12px;white-space:normal}
+      #acp-panel .footer{border-top:1px solid #34383e;margin-top:5px;padding-top:4px;color:#9299a3;font-size:10px;white-space:normal}
       #acp-panel .hidden{display:none!important}#acp-panel .extras{margin-top:7px;padding-top:6px;border-top:1px solid #34383e;font-size:12px}
       #acp-panel .extras button{margin:3px 4px 3px 0}#acp-panel label{cursor:pointer}
       @media(max-width:420px){#acp-panel{right:8px;bottom:8px;padding:10px 12px;font-size:12px}#acp-panel .footer{font-size:10px}}
     </style>
-    <div class="top"><span class="state" id="acp-state">🔴 AC: OFF (S: Start/Stop)</span><button class="info" id="acp-info">ℹ INFO [I]</button></div>
+    <div class="top"><span class="state" id="acp-state">🔴 AC: OFF (S: Start/Stop)</span><span><button class="info" id="acp-info">ℹ INFO [I]</button> <button id="acp-close" title="Sluiten">×</button></span></div>
     <div class="line blue">🛡️ Anti-Crash: <label><input id="acp-anti" type="checkbox" checked> ON</label> (Max: 20 CPS) &nbsp;|&nbsp; <label><input id="acp-scan" type="checkbox" checked> <span id="acp-scan-label">Scan: ON</span></label></div>
     <div class="line red">⚡ Live CPS: <span id="acp-live">0</span></div>
     <div class="line red">🚀 Target: <input class="rate" id="acp-rate" type="number" min="1" max="20" value="10"> CPS (+/-) &nbsp; <button id="acp-pick">Kies doel</button></div>
@@ -33,7 +33,7 @@
     <div class="footer">[M] Mode &nbsp;|&nbsp; [A] Anti-Crash &nbsp;|&nbsp; [W] Scan &nbsp;|&nbsp; [I] Info &nbsp;|&nbsp; [S] Start/Stop &nbsp;|&nbsp; [X] Sluit</div>
     <div id="acp-info-box" class="extras hidden">Start/stop: S. Modus: M. Anti-Crash: A. Website-scan: W. Info: I. Sluiten: X.<br>De kliklimiet is 20 CPS. Websites kunnen automatische klikken weigeren.<br><button id="acp-settings">⚙ Instellingen / updates</button><button id="acp-toggle">▶ START</button></div>
     <div id="acp-settings-box" class="extras hidden"><label><input id="acp-update" type="checkbox" checked> Updates controleren</label><label><input id="acp-auto-install" type="checkbox"> Automatisch installeren</label><button id="acp-check">Controleer update</button><div id="acp-update-message" class="muted"></div></div>
-    <div class="muted" id="acp-status" style="font-size:11px;margin-top:5px">Selecteer eerst een doel op deze pagina.</div>
+    <div class="muted" id="acp-status" style="font-size:10px;margin-top:3px">Selecteer eerst een doel op deze pagina.</div>
   `
   document.documentElement.appendChild(panel);
   const $ = id => panel.querySelector('#acp-' + id);
