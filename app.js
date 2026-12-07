@@ -2,7 +2,7 @@
   'use strict';
   if (document.getElementById('acp-panel')) return;
 
-  const VERSION = '1.0.4';
+  const VERSION = '1.0.5';
   const MAX_CPS = 20;
   const panel = document.createElement('section');
   panel.id = 'acp-panel';
@@ -25,13 +25,13 @@
       #acp-panel .extras button{margin:3px 4px 3px 0}#acp-panel label{cursor:pointer}
       @media(max-width:420px){#acp-panel{right:8px;bottom:8px;padding:10px 12px;font-size:12px}#acp-panel .footer{font-size:10px}}
     </style>
-    <div class="top"><span class="state" id="acp-state">🔴 AC: OFF (S: Start/Stop)</span><span><button class="info" id="acp-info">ℹ INFO [I]</button> <button id="acp-close" title="Sluiten">×</button></span></div>
+    <div class="top"><span class="state" id="acp-state">🔴 AC: OFF (S: Start/Stop)</span><span><button class="info" id="acp-info">ℹ INFO [I]</button> <button id="acp-settings-open" title="Update-instellingen">⚙ Updates</button> <button id="acp-close" title="Sluiten">×</button></span></div>
     <div class="line blue">🛡️ Anti-Crash: <label><input id="acp-anti" type="checkbox" checked> <span id="acp-anti-label">ON</span></label> (Max: 20 CPS) &nbsp;|&nbsp; <label><input id="acp-scan" type="checkbox" checked> <span id="acp-scan-label">Scan: ON</span></label></div>
     <div class="line red">⚡ Live CPS: <span id="acp-live">0</span></div>
     <div class="line red">🚀 Target: <input class="rate" id="acp-rate" type="number" min="1" max="20" value="10"> CPS (+/-) &nbsp; <button id="acp-pick">Kies doel</button></div>
     <div class="line red">⚙️ Mode: <select class="mode" id="acp-mode"><option value="turbo">Turbo (direct)</option><option value="normal" selected>Normaal</option><option value="slow">Langzame opstart</option></select></div>
     <div class="footer">[M] Mode &nbsp;|&nbsp; [A] Anti-Crash &nbsp;|&nbsp; [W] Scan &nbsp;|&nbsp; [I] Info &nbsp;|&nbsp; [S] Start/Stop &nbsp;|&nbsp; [X] Sluit</div>
-    <div id="acp-info-box" class="extras hidden">Start/stop: S. Modus: M. Anti-Crash: A. Website-scan: W. Info: I. Sluiten: X.<br>De kliklimiet is 20 CPS. Websites kunnen automatische klikken weigeren.<br><button id="acp-settings">⚙ Instellingen / updates</button><button id="acp-toggle">▶ START</button></div>
+    <div id="acp-info-box" class="extras hidden">Start/stop: S. Modus: M. Anti-Crash: A. Website-scan: W. Info: I. Sluiten: X.<br>De kliklimiet is 20 CPS. Websites kunnen automatische klikken weigeren.<br><button id="acp-toggle">▶ START</button></div>
     <div id="acp-settings-box" class="extras hidden"><label><input id="acp-update" type="checkbox" checked> Updates controleren</label><label><input id="acp-auto-install" type="checkbox"> Automatisch installeren</label><button id="acp-check">Controleer update</button><div id="acp-update-message" class="muted"></div></div>
     <div class="muted" id="acp-status" style="font-size:10px;margin-top:3px">Selecteer eerst een doel op deze pagina.</div>
   `
@@ -70,7 +70,7 @@
     document.addEventListener('click',pick,true);
   });
   $('close').addEventListener('click',()=>{stop();panel.remove();});
-  $('settings').addEventListener('click',()=>$('settings-box').classList.toggle('hidden'));
+  $('settings-open').addEventListener('click',()=>$('settings-box').classList.toggle('hidden'));
   $('info').addEventListener('click',()=>$('info-box').classList.toggle('hidden'));
   $('scan').addEventListener('change',()=>{$('scan-label').textContent='Scan: '+($('scan').checked?'ON':'OFF');});
   $('anti').addEventListener('change',()=>{$('anti-label').textContent=$('anti').checked?'ON':'OFF';});
@@ -96,7 +96,7 @@
       availableUpdate=info;
       $('update-message').textContent='Nieuwe versie '+info.version+' beschikbaar: '+(info.release_notes||'Nieuwe versie.');
       status('Update beschikbaar.');
-      if($('auto-install').checked){installUpdate();return;}
+      installUpdate();return;
       const accept=document.createElement('button');accept.textContent='ACCEPTEREN';accept.className='wide';
       const later=document.createElement('button');later.textContent='LATER';later.className='wide';
       accept.addEventListener('click',installUpdate);
