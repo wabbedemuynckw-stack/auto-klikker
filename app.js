@@ -2,7 +2,7 @@
   'use strict';
   if (document.getElementById('acp-panel')) return;
 
-  const VERSION = '1.0.5';
+  const VERSION = '1.0.6';
   const MAX_CPS = 20;
   const panel = document.createElement('section');
   panel.id = 'acp-panel';
@@ -28,7 +28,7 @@
     <div class="top"><span class="state" id="acp-state">🔴 AC: OFF (S: Start/Stop)</span><span><button class="info" id="acp-info">ℹ INFO [I]</button> <button id="acp-settings-open" title="Update-instellingen">⚙ Updates</button> <button id="acp-close" title="Sluiten">×</button></span></div>
     <div class="line blue">🛡️ Anti-Crash: <label><input id="acp-anti" type="checkbox" checked> <span id="acp-anti-label">ON</span></label> (Max: 20 CPS) &nbsp;|&nbsp; <label><input id="acp-scan" type="checkbox" checked> <span id="acp-scan-label">Scan: ON</span></label></div>
     <div class="line red">⚡ Live CPS: <span id="acp-live">0</span></div>
-    <div class="line red">🚀 Target: <input class="rate" id="acp-rate" type="number" min="1" max="20" value="10"> CPS (+/-) &nbsp; <button id="acp-pick">Kies doel</button></div>
+    <div class="line red">🚀 Target: <button id="acp-minus" type="button" aria-label="Verlaag target CPS">−</button> <input class="rate" id="acp-rate" type="number" min="1" max="20" value="10"> <button id="acp-plus" type="button" aria-label="Verhoog target CPS">+</button> CPS &nbsp; <button id="acp-pick">Kies doel</button></div>
     <div class="line red">⚙️ Mode: <select class="mode" id="acp-mode"><option value="turbo">Turbo (direct)</option><option value="normal" selected>Normaal</option><option value="slow">Langzame opstart</option></select></div>
     <div class="footer">[M] Mode &nbsp;|&nbsp; [A] Anti-Crash &nbsp;|&nbsp; [W] Scan &nbsp;|&nbsp; [I] Info &nbsp;|&nbsp; [S] Start/Stop &nbsp;|&nbsp; [X] Sluit</div>
     <div id="acp-info-box" class="extras hidden">Start/stop: S. Modus: M. Anti-Crash: A. Website-scan: W. Info: I. Sluiten: X.<br>De kliklimiet is 20 CPS. Websites kunnen automatische klikken weigeren.<br><button id="acp-toggle">▶ START</button></div>
@@ -75,6 +75,8 @@
   $('scan').addEventListener('change',()=>{$('scan-label').textContent='Scan: '+($('scan').checked?'ON':'OFF');});
   $('anti').addEventListener('change',()=>{$('anti-label').textContent=$('anti').checked?'ON':'OFF';});
   $('rate').addEventListener('change',()=>{$('rate').value=Math.max(1,Math.min(MAX_CPS,Number($('rate').value)||1));});
+  $('minus').addEventListener('click',()=>{$('rate').value=Math.max(1,(Number($('rate').value)||1)-1);});
+  $('plus').addEventListener('click',()=>{$('rate').value=Math.min(MAX_CPS,(Number($('rate').value)||1)+1);});
   let availableUpdate = null;
   const PAGES = 'https://wabbedemuynckw-stack.github.io/auto-klikker/';
   function newerVersion(a,b){
