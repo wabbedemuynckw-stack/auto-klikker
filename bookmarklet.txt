@@ -1,1 +1,1 @@
-javascript:(()=>{const s=document.createElement('script');s.src='https://wabbedemuynckw-stack.github.io/auto-klikker/app.js';s.onload=()=>s.remove();s.onerror=()=>alert('AUTO CLICKER PRO kon niet laden. Controleer of GitHub Pages is ingeschakeld.');document.documentElement.appendChild(s);})();
+javascript:(()=>{const s=document.createElement('script');s.src='https://wabbedemuynckw-stack.github.io/auto-klikker/app.js?v='+Date.now();s.onerror=()=>alert('AUTO CLICKER PRO kon niet laden. Controleer of GitHub Pages is ingeschakeld.');document.documentElement.appendChild(s);})();
