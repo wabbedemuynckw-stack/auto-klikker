@@ -1,14 +1,18 @@
 {
   "manifest_version": 3,
   "name": "AUTO KLIKKER WABSKIE",
-  "version": "1.0.9",
-  "description": "Een eenvoudige autoclicker met een maximum van 20 klikken per seconde.",
+  "version": "1.1.0",
+  "description": "Een instelbare autoclicker met maximaal 20 klikken per seconde.",
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
-  ],
-  "icons": {}
+  ]
 }
