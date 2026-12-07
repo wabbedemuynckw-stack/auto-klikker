@@ -2,7 +2,7 @@
   'use strict';
   if (document.getElementById('acp-panel')) return;
 
-  const VERSION = '1.0.6';
+  const VERSION = '1.0.7';
   const MAX_CPS = 20;
   const panel = document.createElement('section');
   panel.id = 'acp-panel';
@@ -21,24 +21,26 @@
       #acp-panel .rate{width:52px;padding:0 3px;color:#ff737b;border:0;background:transparent}
       #acp-panel .mode{border:0;background:transparent;color:#ff737b;padding:0;max-width:170px}
       #acp-panel .footer{border-top:1px solid #34383e;margin-top:5px;padding-top:4px;color:#9299a3;font-size:10px;white-space:normal}
-      #acp-panel .hidden{display:none!important}#acp-panel .extras{margin-top:7px;padding-top:6px;border-top:1px solid #34383e;font-size:12px}
+      @keyframes acp-update-blink{0%,100%{border-color:#ff3545;box-shadow:0 0 15px #ff354566}50%{border-color:#39d98a;box-shadow:0 0 22px #39d98a}}#acp-panel.update-found{animation:acp-update-blink .5s linear infinite}
+      #acp-panel .hidden{display:none!important}#acp-panel .countdown{font-size:10px;color:#aab3bd;margin-right:5px}#acp-panel .extras{margin-top:7px;padding-top:6px;border-top:1px solid #34383e;font-size:12px}
       #acp-panel .extras button{margin:3px 4px 3px 0}#acp-panel label{cursor:pointer}
       @media(max-width:420px){#acp-panel{right:8px;bottom:8px;padding:10px 12px;font-size:12px}#acp-panel .footer{font-size:10px}}
     </style>
-    <div class="top"><span class="state" id="acp-state">🔴 AC: OFF (S: Start/Stop)</span><span><button class="info" id="acp-info">ℹ INFO [I]</button> <button id="acp-settings-open" title="Update-instellingen">⚙ Updates</button> <button id="acp-close" title="Sluiten">×</button></span></div>
+    <div class="top"><span class="state" id="acp-state">🔴 AC: OFF (S: Start/Stop)</span><span><button class="info" id="acp-info">ℹ INFO [I]</button> <span id="acp-update-countdown" class="countdown">⟳ 05:00</span><button id="acp-settings-open" title="Update-instellingen">⚙ Updates</button> <button id="acp-close" title="Sluiten">×</button></span></div>
     <div class="line blue">🛡️ Anti-Crash: <label><input id="acp-anti" type="checkbox" checked> <span id="acp-anti-label">ON</span></label> (Max: 20 CPS) &nbsp;|&nbsp; <label><input id="acp-scan" type="checkbox" checked> <span id="acp-scan-label">Scan: ON</span></label></div>
     <div class="line red">⚡ Live CPS: <span id="acp-live">0</span></div>
     <div class="line red">🚀 Target: <button id="acp-minus" type="button" aria-label="Verlaag target CPS">−</button> <input class="rate" id="acp-rate" type="number" min="1" max="20" value="10"> <button id="acp-plus" type="button" aria-label="Verhoog target CPS">+</button> CPS &nbsp; <button id="acp-pick">Kies doel</button></div>
     <div class="line red">⚙️ Mode: <select class="mode" id="acp-mode"><option value="turbo">Turbo (direct)</option><option value="normal" selected>Normaal</option><option value="slow">Langzame opstart</option></select></div>
     <div class="footer">[M] Mode &nbsp;|&nbsp; [A] Anti-Crash &nbsp;|&nbsp; [W] Scan &nbsp;|&nbsp; [I] Info &nbsp;|&nbsp; [S] Start/Stop &nbsp;|&nbsp; [X] Sluit</div>
     <div id="acp-info-box" class="extras hidden">Start/stop: S. Modus: M. Anti-Crash: A. Website-scan: W. Info: I. Sluiten: X.<br>De kliklimiet is 20 CPS. Websites kunnen automatische klikken weigeren.<br><button id="acp-toggle">▶ START</button></div>
-    <div id="acp-settings-box" class="extras hidden"><label><input id="acp-update" type="checkbox" checked> Updates controleren</label><label><input id="acp-auto-install" type="checkbox"> Automatisch installeren</label><button id="acp-check">Controleer update</button><div id="acp-update-message" class="muted"></div></div>
+    <div id="acp-settings-box" class="extras hidden"><label><input id="acp-update" type="checkbox" checked> Updates controleren</label> <label>Elke <select id="acp-update-interval"><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label><br><label><input id="acp-auto-install" type="checkbox"> Automatisch installeren</label> <button id="acp-check">Controleer nu</button><div id="acp-update-message" class="muted"></div></div>
     <div class="muted" id="acp-status" style="font-size:10px;margin-top:3px">Selecteer eerst een doel op deze pagina.</div>
   `
   document.documentElement.appendChild(panel);
   const $ = id => panel.querySelector('#acp-' + id);
   let target = null, running = false, timer = null, count = 0, lastCountAt = performance.now(), startedAt = 0, actualCps = 0;
   let updateBusy = false;
+  let updateCountdown=300,updateIntervalTimer=null,countdownTimer=null,blinkTimer=null,updateFound=false;
   function status(s){ $('status').textContent=s; }
   function stop(){running=false;if(timer)clearInterval(timer);timer=null;$('toggle').textContent='▶ START';panel.classList.remove('green');$('state').textContent='🔴 AC: OFF (S: Start/Stop)';$('live').textContent='0';actualCps=0;}
   function start(){
@@ -84,7 +86,12 @@
     for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false;}
     return false;
   }
+  function stopBlink(){if(blinkTimer)clearTimeout(blinkTimer);blinkTimer=null;panel.classList.remove('update-found');}
+  function showUpdateActions(){const box=$('update-message');box.textContent='Update '+availableUpdate.version+' is klaar.';const install=document.createElement('button');install.textContent='UPDATE INSTALLEREN';install.addEventListener('click',installUpdate);const later=document.createElement('button');later.textContent='LATER';later.addEventListener('click',()=>{box.textContent='Update uitgesteld. Je kunt later opnieuw controleren.';});box.append(' ',install,' ',later);}
+  function blinkForUpdate(){stopBlink();panel.classList.add('update-found');blinkTimer=setTimeout(()=>{panel.classList.remove('update-found');blinkTimer=null;if($('auto-install').checked)installUpdate();else showUpdateActions();},5000);}
+  function resetUpdateSchedule(){if(updateIntervalTimer)clearInterval(updateIntervalTimer);if(countdownTimer)clearInterval(countdownTimer);const mins=Math.max(1,Number($('update-interval').value)||5);updateCountdown=mins*60;updateIntervalTimer=setInterval(()=>{if($('update').checked&&!updateBusy)checkUpdate(false);updateCountdown=mins*60;},mins*60000);countdownTimer=setInterval(()=>{if(!$('update').checked){$('update-countdown').textContent='⏸ uit';return;}updateCountdown=Math.max(0,updateCountdown-1);const mm=String(Math.floor(updateCountdown/60)).padStart(2,'0'),ss=String(updateCountdown%60).padStart(2,'0');$('update-countdown').textContent='⟳ '+mm+':'+ss;},1000);}
   async function checkUpdate(manual){
+    if(updateBusy)return;
     if(!$('update').checked){if(manual)status('Updatecontrole staat uit.');return;}
     panel.classList.add('orange');status('Update controleren…');
     try{
@@ -95,19 +102,15 @@
         $('update-message').textContent='Je gebruikt de nieuwste versie ('+VERSION+').';
         status('Geen update beschikbaar.');panel.classList.remove('orange');return;
       }
-      availableUpdate=info;
+      if(updateFound)return;
+      updateFound=true;availableUpdate=info;
       $('update-message').textContent='Nieuwe versie '+info.version+' beschikbaar: '+(info.release_notes||'Nieuwe versie.');
-      status('Update beschikbaar.');
-      installUpdate();return;
-      const accept=document.createElement('button');accept.textContent='ACCEPTEREN';accept.className='wide';
-      const later=document.createElement('button');later.textContent='LATER';later.className='wide';
-      accept.addEventListener('click',installUpdate);
-      later.addEventListener('click',()=>{ $('update-message').textContent='Update uitgesteld. Je kunt later opnieuw controleren.'; status('Update uitgesteld.'); });
-      $('update-message').append(accept,later);
+      status('Update beschikbaar.');blinkForUpdate();
     }catch(e){status('Updatecontrole mislukt. Probeer later opnieuw.');$('update-message').textContent='Updatecontrole niet gelukt: '+e.message;}
     panel.classList.remove('orange');
   }
   async function installUpdate(){
+    stopBlink();
     if(!availableUpdate)return;
     updateBusy=true;stop();panel.classList.add('orange');status('Update installeren…');
     try{
@@ -124,6 +127,9 @@
     }catch(e){updateBusy=false;panel.classList.remove('orange');status('Update mislukt; huidige versie blijft beschikbaar.');$('update-message').textContent='Installeren is niet gelukt. Probeer later opnieuw.';}
   }
   $('check').addEventListener('click',()=>checkUpdate(true));
+  $('update-interval').addEventListener('change',resetUpdateSchedule);
+  $('update').addEventListener('change',()=>{if($('update').checked){resetUpdateSchedule();checkUpdate(false);}else $('update-countdown').textContent='⏸ uit';});
+  resetUpdateSchedule();
   if($('update').checked)checkUpdate(false);
   document.addEventListener('keydown',e=>{
     if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
