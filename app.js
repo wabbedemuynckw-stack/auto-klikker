@@ -26,7 +26,7 @@
       @media(max-width:420px){#acp-panel{right:8px;bottom:8px;padding:10px 12px;font-size:12px}#acp-panel .footer{font-size:10px}}
     </style>
     <div class="top"><span class="state" id="acp-state">🔴 AC: OFF (S: Start/Stop)</span><button class="info" id="acp-info">ℹ INFO [I]</button></div>
-    <div class="line blue">🛡️ Anti-Crash: <label><input id="acp-anti" type="checkbox" checked> ON</label> (Max: 20 CPS) &nbsp;|&nbsp; <span id="acp-scan-label">Scan: ON</span></div>
+    <div class="line blue">🛡️ Anti-Crash: <label><input id="acp-anti" type="checkbox" checked> ON</label> (Max: 20 CPS) &nbsp;|&nbsp; <label><input id="acp-scan" type="checkbox" checked> <span id="acp-scan-label">Scan: ON</span></label></div>
     <div class="line red">⚡ Live CPS: <span id="acp-live">0</span></div>
     <div class="line red">🚀 Target: <input class="rate" id="acp-rate" type="number" min="1" max="20" value="10"> CPS (+/-) &nbsp; <button id="acp-pick">Kies doel</button></div>
     <div class="line red">⚙️ Mode: <select class="mode" id="acp-mode"><option value="turbo">Turbo (direct)</option><option value="normal" selected>Normaal</option><option value="slow">Langzame opstart</option></select></div>
@@ -70,8 +70,6 @@
     document.addEventListener('click',pick,true);
   });
   $('close').addEventListener('click',()=>{stop();panel.remove();});
-  $('settings').addEventListener('click',()=>$('settings-box').classList.toggle('hidden'));
-  $('info').addEventListener('click',()=>$('info-box').classList.toggle('hidden'));
   $('settings').addEventListener('click',()=>$('settings-box').classList.toggle('hidden'));
   $('info').addEventListener('click',()=>$('info-box').classList.toggle('hidden'));
   $('scan').addEventListener('change',()=>{$('scan-label').textContent='Scan: '+($('scan').checked?'ON':'OFF');});
