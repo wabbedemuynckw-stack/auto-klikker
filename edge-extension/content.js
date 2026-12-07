@@ -39,7 +39,7 @@ function start(){
   if($('pause-hidden').checked&&document.hidden){stop('Gepauzeerd omdat dit tabblad niet actief is.');return;}
   if(!target||!target.isConnected){stop('Het gekozen doel bestaat niet meer.');return;}
   const now=performance.now(),elapsed=now-startedAt;let rate=cps();
-  if($('mode').value==='ramp')rate=Math.max(1,Math.floor(rate*Math.min(1,elapsed/4000)));
+  if($('mode').value==='ramp')rate=Math.max(1,Math.floor(rate*Math.min(1,elapsed/4000)));else if($('mode').value==='steady')rate=Math.max(1,Math.floor(rate*Math.min(1,elapsed/1500)));
   accumulator+=rate/20;
   while(accumulator>=1&&active&&target&&target.isConnected){try{target.click();}catch(e){stop('Klikken op dit element lukte niet.');break;}accumulator-=1;clickCount++;}
   if(now-lastDisplay>=500){$('live').textContent=String(Math.round(clickCount/Math.max(.5,elapsed/1000)));lastDisplay=now;}
