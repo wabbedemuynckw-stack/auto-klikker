@@ -2,7 +2,7 @@
   'use strict';
   if (document.getElementById('acp-panel')) return;
 
-  const VERSION = '1.0.8';
+  const VERSION = '1.0.9';
   const MAX_CPS = 20;
   const panel = document.createElement('section');
   panel.id = 'acp-panel';
@@ -33,19 +33,34 @@
     <div class="line red">⚙️ Mode: <select class="mode" id="acp-mode"><option value="turbo">Turbo (direct)</option><option value="normal" selected>Normaal</option><option value="slow">Langzame opstart</option></select></div>
     <div class="footer">[M] Mode &nbsp;|&nbsp; [A] Anti-Crash &nbsp;|&nbsp; [W] Scan &nbsp;|&nbsp; [I] Info &nbsp;|&nbsp; [S] Start/Stop &nbsp;|&nbsp; [X] Sluit</div>
     <div id="acp-info-box" class="extras hidden">Start/stop: S. Modus: M. Anti-Crash: A. Website-scan: W. Info: I. Sluiten: X.<br>De kliklimiet is 20 CPS. Websites kunnen automatische klikken weigeren.<br><button id="acp-toggle">▶ START</button></div>
-    <div id="acp-settings-box" class="extras hidden"><label><input id="acp-update" type="checkbox" checked> Updates controleren</label> <label>Elke <select id="acp-update-interval"><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label><br><label><input id="acp-auto-install" type="checkbox"> Automatisch installeren</label> <button id="acp-check">Controleer nu</button><div id="acp-update-message" class="muted"></div><div class="history"><strong>Updategeschiedenis</strong><br><label>Versie kiezen: <select id="acp-history-version"><option value="1.0.0">1.0.0</option><option value="1.0.1">1.0.1</option><option value="1.0.2">1.0.2</option><option value="1.0.3">1.0.3</option><option value="1.0.4">1.0.4</option><option value="1.0.5">1.0.5</option><option value="1.0.6">1.0.6</option><option value="1.0.7">1.0.7</option><option value="1.0.8" selected>1.0.8 (nieuwste)</option></select></label> <button id="acp-use-version">Gebruik versie</button><div id="acp-history-message" class="muted">Kies een versie om die te gebruiken. Oudere versies kunnen functies missen.</div><div class="muted" style="margin-top:4px">1.0.0 — Eerste versie<br>1.0.1 — Nieuw ontwerp<br>1.0.2 — Compactere vormgeving<br>1.0.3 — Kleiner bedieningspaneel<br>1.0.4 — Sneltoetsen hersteld<br>1.0.5 — Update-instellingen toegevoegd<br>1.0.6 — Plus- en minknoppen voor CPS<br>1.0.7 — Automatische updatecontrole en timer<br>1.0.8 — Nieuwe naam en versiegeschiedenis</div></div></div>
+    <div id="acp-settings-box" class="extras hidden"><label><input id="acp-update" type="checkbox" checked> Updates controleren</label> <label>Elke <select id="acp-update-interval"><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label><br><label><input id="acp-auto-install" type="checkbox"> Automatisch installeren</label> <button id="acp-check">Controleer nu</button><div id="acp-update-message" class="muted"></div><div class="history"><strong>Updategeschiedenis</strong><br><label>Versie kiezen: <select id="acp-history-version"><option value="1.0.0">1.0.0</option><option value="1.0.1">1.0.1</option><option value="1.0.2">1.0.2</option><option value="1.0.3">1.0.3</option><option value="1.0.4">1.0.4</option><option value="1.0.5">1.0.5</option><option value="1.0.6">1.0.6</option><option value="1.0.7">1.0.7</option><option value="1.0.8">1.0.8</option><option value="1.0.9" selected>1.0.9 (nieuwste)</option></select></label> <button id="acp-use-version">Gebruik versie</button><div id="acp-history-message" class="muted">Kies een versie om die te gebruiken. Oudere versies kunnen functies missen.</div><div class="muted" style="margin-top:4px">1.0.0 — Eerste versie<br>1.0.1 — Nieuw ontwerp<br>1.0.2 — Compactere vormgeving<br>1.0.3 — Kleiner bedieningspaneel<br>1.0.4 — Sneltoetsen hersteld<br>1.0.5 — Update-instellingen toegevoegd<br>1.0.6 — Plus- en minknoppen voor CPS<br>1.0.7 — Automatische updatecontrole en timer<br>1.0.8 — Nieuwe naam en versiegeschiedenis<br>1.0.9 — Betere klikcompatibiliteit en nauwkeurigere kliksnelheid</div></div></div>
     <div class="muted" id="acp-status" style="font-size:10px;margin-top:3px">Selecteer eerst een doel op deze pagina.</div>
   `
   document.documentElement.appendChild(panel);
   const $ = id => panel.querySelector('#acp-' + id);
-  let target = null, running = false, timer = null, count = 0, lastCountAt = performance.now(), startedAt = 0, actualCps = 0;
+  let target = null, running = false, timer = null, count = 0, lastCountAt = performance.now(), startedAt = 0, actualCps = 0, clickAccumulator = 0;
   let updateBusy = false;
   let updateCountdown=300,updateIntervalTimer=null,countdownTimer=null,blinkTimer=null,updateFound=false;
   function status(s){ $('status').textContent=s; }
+  function performClick(el){
+    const common={bubbles:true,cancelable:true,composed:true,view:window,button:0,buttons:1,detail:1};
+    try{
+      if(typeof PointerEvent==='function'){
+        el.dispatchEvent(new PointerEvent('pointerover',{...common,pointerId:1,pointerType:'mouse',isPrimary:true}));
+        el.dispatchEvent(new PointerEvent('pointermove',{...common,pointerId:1,pointerType:'mouse',isPrimary:true}));
+        el.dispatchEvent(new PointerEvent('pointerdown',{...common,pointerId:1,pointerType:'mouse',isPrimary:true}));
+        el.dispatchEvent(new PointerEvent('pointerup',{...common,pointerId:1,pointerType:'mouse',isPrimary:true,buttons:0}));
+      }
+      el.dispatchEvent(new MouseEvent('mouseover',common));
+      el.dispatchEvent(new MouseEvent('mousedown',common));
+      el.dispatchEvent(new MouseEvent('mouseup',{...common,buttons:0}));
+      el.dispatchEvent(new MouseEvent('click',{...common,buttons:0}));
+    }catch(err){try{el.click();}catch(_){}}
+  }
   function stop(){running=false;if(timer)clearInterval(timer);timer=null;$('toggle').textContent='▶ START';panel.classList.remove('green');$('state').textContent='🔴 AC: OFF (S: Start/Stop)';$('live').textContent='0';actualCps=0;}
   function start(){
     if(!target || !target.isConnected){status('Kies eerst een geldig doel.');return;}
-    running=true;startedAt=performance.now();lastCountAt=startedAt;count=0;$('toggle').textContent='■ STOP';$('state').textContent='🟢 AC: ON (S: Start/Stop)';panel.classList.add('green');status('Actief — alleen het gekozen doel wordt aangeklikt.');
+    running=true;startedAt=performance.now();lastCountAt=startedAt;count=0;clickAccumulator=0;$('toggle').textContent='■ STOP';$('state').textContent='🟢 AC: ON (S: Start/Stop)';panel.classList.add('green');status('Actief — alleen het gekozen doel wordt aangeklikt.');
     timer=setInterval(()=>{
       if(!running||updateBusy)return;
       const now=performance.now();
@@ -59,11 +74,16 @@
         if(drift>220){rate=Math.min(rate,2);}
       }
       if($('anti').checked && document.hidden) {status('Gepauzeerd: tabblad niet zichtbaar.');return;}
-      const n=Math.max(1,Math.floor(rate/5));
-      for(let i=0;i<n;i++){ if(target && target.isConnected) target.click(); else {stop();status('Doel bestaat niet meer.');break;} count++; }
+      clickAccumulator += rate / 20;
+      while(clickAccumulator >= 1){
+        if(!target || !target.isConnected){stop();status('Doel bestaat niet meer.');break;}
+        performClick(target);
+        clickAccumulator -= 1;
+        count++;
+      }
       const elapsed=now-lastCountAt;
       if(elapsed>=500){actualCps=Math.round((count/(now-startedAt))*10)/10;$('live').textContent=String(Math.min(MAX_CPS,Math.round((count/(now-startedAt))*10)));lastCountAt=now;}
-    },200);
+    },50);
   }
   $('toggle').addEventListener('click',()=>running?stop():start());
   $('pick').addEventListener('click',()=>{
@@ -134,14 +154,15 @@
     '1.0.4':'d34a8e2756e0b3b1184a859721d8346385995b39',
     '1.0.5':'36de822169ff7978a032d65f8943723a711dd85b',
     '1.0.6':'b5ea8ce70a9b61145d6855b1ee67986a9920eb85',
-    '1.0.7':'b66b27885aec497ef65e6bf75c39cc251b6dcb0b'
+    '1.0.7':'b66b27885aec497ef65e6bf75c39cc251b6dcb0b',
+    '1.0.8':'26f63498c394056e394447c80eb75d53d0d99d8b'
   };
   $('use-version').addEventListener('click',async()=>{
     const selected=$('history-version').value;
     if(selected===VERSION){$('history-message').textContent='Deze versie is al actief.';return;}
     $('history-message').textContent='Versie '+selected+' ophalen…';
     try{
-      const url=selected==='1.0.8'?PAGES+'app.js?history='+Date.now():'https://raw.githubusercontent.com/wabbedemuynckw-stack/auto-klikker/'+VERSION_FILES[selected]+'/app.js';
+      const url=selected==='1.0.9'?PAGES+'app.js?history='+Date.now():'https://raw.githubusercontent.com/wabbedemuynckw-stack/auto-klikker/'+VERSION_FILES[selected]+'/app.js';
       const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw new Error('Versie niet beschikbaar');
       const source=await response.text();if(!source.includes("const VERSION = '"+selected+"'"))throw new Error('Versiecontrole mislukt');
       $('history-message').textContent='Versie '+selected+' wordt gestart…';stop();panel.remove();const blob=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));const script=document.createElement('script');script.src=blob;script.onload=()=>URL.revokeObjectURL(blob);script.onerror=()=>{URL.revokeObjectURL(blob);alert('Deze versie kon niet worden gestart.');};document.documentElement.appendChild(script);
