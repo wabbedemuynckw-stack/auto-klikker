@@ -1,6 +1,6 @@
 {
   "name": "AUTO CLICKER PRO",
-  "version": "1.0.4",
-  "release_notes": "Sneltoetsen S, M, A, W, I en X verbeterd.",
+  "version": "1.0.5",
+  "release_notes": "Updateknop zichtbaar en oudere versies worden automatisch bijgewerkt.",
   "minimum_version": "1.0.0"
 }
