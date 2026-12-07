@@ -1,6 +1,6 @@
 {
   "name": "AUTO CLICKER PRO",
-  "version": "1.0.0",
-  "release_notes": "Eerste basisversie met bediening, veiligheidslimieten en updatecontrole.",
+  "version": "1.0.1",
+  "release_notes": "Nieuw bedieningspaneel volgens de afgesproken stijl: statuskleuren, duidelijkere bediening en sneltoetsen.",
   "minimum_version": "1.0.0"
 }
