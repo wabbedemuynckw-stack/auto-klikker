@@ -2,7 +2,7 @@
   'use strict';
   if (document.getElementById('acp-panel')) return;
 
-  const VERSION = '1.0.3';
+  const VERSION = '1.0.4';
   const MAX_CPS = 20;
   const panel = document.createElement('section');
   panel.id = 'acp-panel';
@@ -26,7 +26,7 @@
       @media(max-width:420px){#acp-panel{right:8px;bottom:8px;padding:10px 12px;font-size:12px}#acp-panel .footer{font-size:10px}}
     </style>
     <div class="top"><span class="state" id="acp-state">🔴 AC: OFF (S: Start/Stop)</span><span><button class="info" id="acp-info">ℹ INFO [I]</button> <button id="acp-close" title="Sluiten">×</button></span></div>
-    <div class="line blue">🛡️ Anti-Crash: <label><input id="acp-anti" type="checkbox" checked> ON</label> (Max: 20 CPS) &nbsp;|&nbsp; <label><input id="acp-scan" type="checkbox" checked> <span id="acp-scan-label">Scan: ON</span></label></div>
+    <div class="line blue">🛡️ Anti-Crash: <label><input id="acp-anti" type="checkbox" checked> <span id="acp-anti-label">ON</span></label> (Max: 20 CPS) &nbsp;|&nbsp; <label><input id="acp-scan" type="checkbox" checked> <span id="acp-scan-label">Scan: ON</span></label></div>
     <div class="line red">⚡ Live CPS: <span id="acp-live">0</span></div>
     <div class="line red">🚀 Target: <input class="rate" id="acp-rate" type="number" min="1" max="20" value="10"> CPS (+/-) &nbsp; <button id="acp-pick">Kies doel</button></div>
     <div class="line red">⚙️ Mode: <select class="mode" id="acp-mode"><option value="turbo">Turbo (direct)</option><option value="normal" selected>Normaal</option><option value="slow">Langzame opstart</option></select></div>
@@ -73,6 +73,7 @@
   $('settings').addEventListener('click',()=>$('settings-box').classList.toggle('hidden'));
   $('info').addEventListener('click',()=>$('info-box').classList.toggle('hidden'));
   $('scan').addEventListener('change',()=>{$('scan-label').textContent='Scan: '+($('scan').checked?'ON':'OFF');});
+  $('anti').addEventListener('change',()=>{$('anti-label').textContent=$('anti').checked?'ON':'OFF';});
   $('rate').addEventListener('change',()=>{$('rate').value=Math.max(1,Math.min(MAX_CPS,Number($('rate').value)||1));});
   let availableUpdate = null;
   const PAGES = 'https://wabbedemuynckw-stack.github.io/auto-klikker/';
@@ -124,13 +125,20 @@
   if($('update').checked)checkUpdate(false);
   document.addEventListener('keydown',e=>{
     if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-    if(e.key.toLowerCase()==='s')running?stop():start();
-    if(e.key.toLowerCase()==='m')$('mode').selectedIndex=($('mode').selectedIndex+1)%3;
-    if(e.key.toLowerCase()==='a')$('anti').checked=!$('anti').checked;
-    if(e.key.toLowerCase()==='w')$('scan').checked=!$('scan').checked;
-    if(e.key.toLowerCase()==='i')$('info-box').classList.toggle('hidden');
-    if(e.key.toLowerCase()==='x')$('close').click();
-  });
+    if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+    const key=String(e.key||'').toLowerCase();
+    let handled=true;
+    switch(key){
+      case 's': running?stop():start(); break;
+      case 'm': $('mode').selectedIndex=($('mode').selectedIndex+1)%3; $('mode').dispatchEvent(new Event('change',{bubbles:true})); break;
+      case 'a': $('anti').checked=!$('anti').checked; $('anti').dispatchEvent(new Event('change',{bubbles:true})); break;
+      case 'w': $('scan').checked=!$('scan').checked; $('scan').dispatchEvent(new Event('change',{bubbles:true})); break;
+      case 'i': $('info-box').classList.toggle('hidden'); break;
+      case 'x': stop(); panel.remove(); break;
+      default: handled=false;
+    }
+    if(handled){e.preventDefault();e.stopPropagation();}
+  },true);
   document.addEventListener('visibilitychange',()=>{if($('anti').checked&&document.hidden&&running)status('Anti-Crash: tabblad op achtergrond.');});
   status('AUTO CLICKER PRO v'+VERSION+' geladen. Kies een doel.');
 })();
